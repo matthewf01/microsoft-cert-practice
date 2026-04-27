@@ -95,7 +95,7 @@ const shuffleArray = (array: Question[]) => {
 // --- Main Application ---
 
 export default function ITQuizApp() {
-  const [examType, setExamType] = useState<'AZ-900' | 'SC-900' | null>(null);
+  const [examType, setExamType] = useState<'AZ-900' | 'SC-900' | 'AZ-104' | 'AI-900' | null>(null);
   const [quizState, setQuizState] = useState<QuizState>('start');
   const [activeQuestions, setActiveQuestions] = useState<Question[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -154,7 +154,7 @@ export default function ITQuizApp() {
   };
 
   // Initialize shuffle on start
-  const handleStart = async (type: 'AZ-900' | 'SC-900') => {
+  const handleStart = async (type: 'AZ-900' | 'SC-900' | 'AZ-104' | 'AI-900') => {
     setIsLoading(true);
     setExamType(type);
     
@@ -163,9 +163,15 @@ export default function ITQuizApp() {
       if (type === 'AZ-900') {
         const module = await import('../az900_questions');
         questions = module.AZ900_QUESTIONS;
-      } else {
+      } else if (type === 'SC-900') {
         const module = await import('../sc900_questions');
         questions = module.SC900_QUESTIONS;
+      } else if (type === 'AZ-104') {
+        const module = await import('../az104_questions');
+        questions = module.AZ104_QUESTIONS;
+      } else if (type === 'AI-900') {
+        const module = await import('../ai900_questions');
+        questions = module.AI900_QUESTIONS;
       }
       
       setActiveQuestions(shuffleArray(questions));
@@ -285,6 +291,8 @@ export default function ITQuizApp() {
   const renderStartScreen = () => {
     const az900Scores: ScoreRecord[] = JSON.parse(getCookie('itquiz_scores_AZ-900') || '[]');
     const sc900Scores: ScoreRecord[] = JSON.parse(getCookie('itquiz_scores_SC-900') || '[]');
+    const az104Scores: ScoreRecord[] = JSON.parse(getCookie('itquiz_scores_AZ-104') || '[]');
+    const ai900Scores: ScoreRecord[] = JSON.parse(getCookie('itquiz_scores_AI-900') || '[]');
 
     return (
     <main className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4 transition-colors duration-200">
@@ -295,7 +303,7 @@ export default function ITQuizApp() {
         
         <h1 className="text-3xl font-bold text-slate-800 dark:text-slate-100">Microsoft Certification Prep</h1>
         <p className="text-slate-600 dark:text-slate-400 text-lg">
-          Comprehensive review for AZ-900 (Azure Fundamentals) and SC-900 (Security, Compliance, and Identity Fundamentals).
+          Comprehensive review for AZ-900, SC-900, AZ-104, and AI-900 exams.
         </p>
 
         <div className="grid grid-cols-2 gap-4 text-left bg-slate-50 dark:bg-slate-900/50 p-6 rounded-lg border border-slate-200 dark:border-slate-700">
@@ -317,19 +325,19 @@ export default function ITQuizApp() {
           </div>
         </div>
 
-        {(az900Scores.length > 0 || sc900Scores.length > 0) && (
+        {(az900Scores.length > 0 || sc900Scores.length > 0 || az104Scores.length > 0 || ai900Scores.length > 0) && (
           <div className="text-left bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-100 dark:border-blue-800/50">
             <h3 className="font-bold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
               <Target className="w-4 h-4 text-blue-500" /> Previous Scores
             </h3>
-            <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
               <div>
                 <strong className="text-slate-600 dark:text-slate-400 block mb-1">AZ-900:</strong>
                 {az900Scores.length > 0 ? az900Scores.map((s, i) => (
                   <div key={i} className={`font-medium ${s.passed ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                     {s.score}% ({new Date(s.date).toLocaleDateString()})
                   </div>
-                )) : <span className="text-slate-500">No attempts yet</span>}
+                )) : <span className="text-slate-500">No attempts</span>}
               </div>
               <div>
                 <strong className="text-slate-600 dark:text-slate-400 block mb-1">SC-900:</strong>
@@ -337,7 +345,23 @@ export default function ITQuizApp() {
                   <div key={i} className={`font-medium ${s.passed ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                     {s.score}% ({new Date(s.date).toLocaleDateString()})
                   </div>
-                )) : <span className="text-slate-500">No attempts yet</span>}
+                )) : <span className="text-slate-500">No attempts</span>}
+              </div>
+              <div>
+                <strong className="text-slate-600 dark:text-slate-400 block mb-1">AZ-104:</strong>
+                {az104Scores.length > 0 ? az104Scores.map((s, i) => (
+                  <div key={i} className={`font-medium ${s.passed ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                    {s.score}% ({new Date(s.date).toLocaleDateString()})
+                  </div>
+                )) : <span className="text-slate-500">No attempts</span>}
+              </div>
+              <div>
+                <strong className="text-slate-600 dark:text-slate-400 block mb-1">AI-900:</strong>
+                {ai900Scores.length > 0 ? ai900Scores.map((s, i) => (
+                  <div key={i} className={`font-medium ${s.passed ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                    {s.score}% ({new Date(s.date).toLocaleDateString()})
+                  </div>
+                )) : <span className="text-slate-500">No attempts</span>}
               </div>
             </div>
           </div>
@@ -355,13 +379,21 @@ export default function ITQuizApp() {
               <span className="text-slate-700 dark:text-slate-300 font-medium">Enable Instant Feedback</span>
             </label>
           </div>
-          <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Button disabled={isLoading} onClick={() => handleStart('AZ-900')} className="w-full py-4 text-lg shadow-blue-200 dark:shadow-none shadow-xl bg-blue-600 hover:bg-blue-700">
-              {isLoading && examType === 'AZ-900' ? 'Loading...' : 'Launch AZ-900 Exam'}
+              {isLoading && examType === 'AZ-900' ? 'Loading...' : 'AZ-900 Exam'}
             </Button>
             <Button disabled={isLoading} onClick={() => handleStart('SC-900')} className="w-full py-4 text-lg shadow-purple-200 dark:shadow-none shadow-xl bg-purple-600 hover:bg-purple-700 text-white">
-              {isLoading && examType === 'SC-900' ? 'Loading...' : 'Launch SC-900 Exam'}
+              {isLoading && examType === 'SC-900' ? 'Loading...' : 'SC-900 Exam'}
             </Button>
+            <Button disabled={isLoading} onClick={() => handleStart('AZ-104')} className="w-full py-4 text-lg shadow-emerald-200 dark:shadow-none shadow-xl bg-emerald-600 hover:bg-emerald-700 text-white">
+              {isLoading && examType === 'AZ-104' ? 'Loading...' : 'AZ-104 Exam'}
+            </Button>
+            <Button disabled={isLoading} onClick={() => handleStart('AI-900')} className="w-full py-4 text-lg shadow-amber-200 dark:shadow-none shadow-xl bg-amber-600 hover:bg-amber-700 text-white">
+              {isLoading && examType === 'AI-900' ? 'Loading...' : 'AI-900 Exam'}
+            </Button>
+          </div>
+          <div className="flex flex-col gap-3">
             <Button variant="secondary" onClick={() => setQuizState('about')} className="w-full py-3 mt-2">
               <Info className="w-5 h-5" /> About This App
             </Button>
@@ -390,12 +422,12 @@ export default function ITQuizApp() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <a 
-                href="https://matthewfugel.wordpress.com" 
+                href="https://www.matthewfugel.com" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline font-medium"
               >
-                <ExternalLink className="w-4 h-4" /> matthewfugel.wordpress.com
+                <ExternalLink className="w-4 h-4" /> Personal Homepage
               </a>
               <a 
                 href="https://linkedin.com/in/matthewfugel" 
@@ -410,16 +442,50 @@ export default function ITQuizApp() {
 
           <div className="bg-slate-50 dark:bg-slate-900/50 p-6 rounded-lg border border-slate-200 dark:border-slate-700">
             <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-3">Sources & Attributions</h2>
-            <p className="mb-2">
-              The questions and explanations provided in this application are derived from public Microsoft Learn documentation and official study guides for the AZ-900 and SC-900 exams.
+            <p className="mb-4">
+              The questions, explanations, and content provided in this application are derived from public Microsoft Learn documentation, official study guides, and community practice resources.
             </p>
-            <ul className="list-disc list-inside space-y-1 ml-2 text-sm">
-              <li>Microsoft Learn (<a href="https://learn.microsoft.com" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">learn.microsoft.com</a>)</li>
-              <li>AZ-900 Study Guide</li>
-              <li>SC-900 Study Guide</li>
-            </ul>
-            <p className="mt-4 text-sm text-slate-500 dark:text-slate-400 italic">
-              Disclaimer: This is an unofficial study tool. Microsoft, Azure, and related trademarks are the property of Microsoft Corporation.
+            
+            <div className="space-y-6">
+              <div>
+                <h3 className="font-bold text-slate-800 dark:text-slate-200 mb-2">AZ-900: Microsoft Azure Fundamentals</h3>
+                <ul className="list-disc list-inside space-y-1 ml-2 text-sm">
+                  <li><a href="https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Microsoft Learn: Azure Fundamentals Path</a></li>
+                  <li><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Official AZ-900 Study Guide</a></li>
+                  <li><a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals/practice/assessment?assessment-type=practice&assessmentId=23" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Microsoft Official Practice Assessment</a></li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-slate-800 dark:text-slate-200 mb-2">SC-900: Security, Compliance, and Identity Fundamentals</h3>
+                <ul className="list-disc list-inside space-y-1 ml-2 text-sm">
+                  <li><a href="https://learn.microsoft.com/en-us/training/paths/describe-concepts-of-security-compliance-identity/" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Microsoft Learn: SC-900 Path</a></li>
+                  <li><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-900" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Official SC-900 Study Guide</a></li>
+                  <li><a href="https://learn.microsoft.com/en-us/credentials/certifications/security-compliance-and-identity-fundamentals/practice/assessment?assessment-type=practice&assessmentId=49" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Microsoft Official Practice Assessment</a></li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-slate-800 dark:text-slate-200 mb-2">AZ-104: Microsoft Azure Administrator</h3>
+                <ul className="list-disc list-inside space-y-1 ml-2 text-sm">
+                  <li><a href="https://learn.microsoft.com/en-us/training/paths/az-104-administrator-prerequisites/" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Microsoft Learn: AZ-104 Path</a></li>
+                  <li><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Official AZ-104 Study Guide</a></li>
+                  <li><a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/practice/assessment?assessment-type=practice&assessmentId=21" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Microsoft Official Practice Assessment</a></li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-slate-800 dark:text-slate-200 mb-2">AI-900: Microsoft Azure AI Fundamentals</h3>
+                <ul className="list-disc list-inside space-y-1 ml-2 text-sm">
+                  <li><a href="https://learn.microsoft.com/en-us/training/paths/get-started-with-artificial-intelligence-on-azure/" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Microsoft Learn: AI-900 Path</a></li>
+                  <li><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-900" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Official AI-900 Study Guide</a></li>
+                  <li><a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-fundamentals/practice/assessment?assessment-type=practice&assessmentId=26" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Microsoft Official Practice Assessment</a></li>
+                </ul>
+              </div>
+            </div>
+
+            <p className="mt-6 text-sm text-slate-500 dark:text-slate-400 italic border-t border-slate-200 dark:border-slate-700 pt-4">
+              Disclaimer: This is an unofficial study tool. Microsoft, Azure, and related trademarks are the property of Microsoft Corporation. Some questions may be inspired by community resources such as ExamTopics; however, all explanations and rationales are based on official Microsoft documentation.
             </p>
           </div>
         </div>
